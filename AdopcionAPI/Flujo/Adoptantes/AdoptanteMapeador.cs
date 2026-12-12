@@ -20,7 +20,12 @@ namespace Flujo.Adoptantes
         a.TipoViviendaId,
         a.TipoVivienda?.Nombre,
         a.FechaRegistro,
-        a.Activo);
+        a.Activo,
+        a.ExperienciaPreviaMascotas,
+        a.HayNinosEnCasa,
+        a.HorasFueraDeCasa,
+        a.CantidadOtrasMascotas
+        );
 
     }
 }
