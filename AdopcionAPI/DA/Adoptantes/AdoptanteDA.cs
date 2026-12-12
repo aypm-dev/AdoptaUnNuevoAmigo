@@ -33,6 +33,10 @@ namespace DA.Adoptantes
             existente.TipoViviendaId = datos.TipoViviendaId;
             existente.FechaRegistro = datos.FechaRegistro;
             existente.Activo = datos.Activo;
+            existente.HayNinosEnCasa = datos.HayNinosEnCasa;
+            existente.ExperienciaPreviaMascotas = datos.ExperienciaPreviaMascotas;
+            existente.HorasFueraDeCasa = datos.HorasFueraDeCasa;
+            existente.CantidadOtrasMascotas = datos.CantidadOtrasMascotas;
 
             try
             {

@@ -3,6 +3,7 @@ using Abstracciones.Animales;
 using Abstracciones.Comunes;
 using Abstracciones.Consultas;
 using Abstracciones.Especies;
+using Abstracciones.ML;
 using Abstracciones.Razas;
 using Abstracciones.Seguimientos;
 using Abstracciones.Solicitudes;
@@ -18,6 +19,7 @@ using DA.Consultas;
 using DA.Contexto.AdopcionContexto;
 using DA.Contexto.UsuarioContexto;
 using DA.Especies;
+using DA.ML;
 using DA.Razas;
 using DA.Seguimientos;
 using DA.Solicitudes;
@@ -65,6 +67,7 @@ public static class RegistroDA
         servicios.AddScoped<IVeterinariaDA, VeterinariaDA>();
         servicios.AddScoped<IVisitaDA, VisitaDA>();
         servicios.AddScoped<IVoluntarioDA, VoluntarioDA>();
+        servicios.AddScoped<IPrediccionDA, PrediccionDA>();
 
         // Chequeo de salud de base de datos
         servicios.AddScoped<ISaludBaseDatos, SaludBaseDatos>();

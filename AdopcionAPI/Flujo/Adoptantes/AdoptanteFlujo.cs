@@ -36,6 +36,10 @@ namespace Flujo.Adoptantes
                 TipoViviendaId = dto.TipoViviendaId,
                 Activo = dto.Activo,
                 FechaRegistro = dto.FechaRegistro,
+                HayNinosEnCasa = dto.HayNinosEnCasa,
+                ExperienciaPreviaMascotas = dto.ExperienciaPreviaMascotas,
+                HorasFueraDeCasa = dto.HorasFueraDeCasa,
+                CantidadOtrasMascotas = dto.CantidadOtrasMascotas
             }, ct);
 
             if (!actualizado) throw new NoEncontradoException("Adoptante", id);
@@ -56,7 +60,11 @@ namespace Flujo.Adoptantes
                 OtrasMascotas = dto.OtrasMascotas.Trim(),
                 TipoViviendaId = dto.TipoViviendaId,
                 Activo = dto.Activo,
-                FechaRegistro = ahora
+                FechaRegistro = ahora,
+                HayNinosEnCasa = dto.HayNinosEnCasa,
+                ExperienciaPreviaMascotas = dto.ExperienciaPreviaMascotas,
+                HorasFueraDeCasa = dto.HorasFueraDeCasa,
+                CantidadOtrasMascotas = dto.CantidadOtrasMascotas
             };
 
             await _adoptanteDA.AgregarAsync(adoptante, ct);

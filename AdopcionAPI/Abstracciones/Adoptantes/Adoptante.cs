@@ -26,6 +26,11 @@ namespace Abstracciones.Adoptantes
        
         public bool Activo { get; set; }
 
+        public bool ExperienciaPreviaMascotas { get; set; } 
+        public bool HayNinosEnCasa { get; set; }
+        public int HorasFueraDeCasa { get; set; }
+        public int CantidadOtrasMascotas { get; set; }
+
 
     }
 }

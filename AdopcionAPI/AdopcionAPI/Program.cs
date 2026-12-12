@@ -1,17 +1,20 @@
-using System.Text.Json.Serialization;
 using Abstracciones.Comunes;
+using Abstracciones.ML;
 using Abstracciones.Seguimientos;
 using Abstracciones.Solicitudes;
 using Abstracciones.Usuarios;
 using AdopcionAPI.Errores;
 using AdopcionAPI.Seguridad;
 using DA;
+using DA.ML;
 using DA.Seed;
 using Flujo;
+using Flujo.ML;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
+using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -35,6 +38,15 @@ builder.Services.AddDatos(builder.Configuration);
 builder.Services.AddSeguridadDatos();
 builder.Services.AddFlujo();
 builder.Services.AddSeguridadFlujo();
+
+// Machine Learning
+
+builder.Services.Configure<MlOpciones>(builder.Configuration.GetSection(MlOpciones.Seccion));
+builder.Services.AddSingleton<IModeloAdopcion>(sp => new ModeloAdopcionMlNet(
+    Path.Combine(builder.Environment.ContentRootPath, "Modelos"),
+    sp.GetRequiredService<ILogger<ModeloAdopcionMlNet>>()));
+
+
 
 // ---------- Seguridad: JWT y roles ----------
 builder.Services.Configure<OpcionesJwt>(builder.Configuration.GetSection("Jwt"));
