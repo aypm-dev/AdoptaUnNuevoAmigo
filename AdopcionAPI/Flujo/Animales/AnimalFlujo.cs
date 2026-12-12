@@ -46,7 +46,9 @@ namespace Flujo.Animales
                 Tamanio = dto.Tamanio.Trim(),
                 RazaId = dto.RazaId,
                 Activo = dto.Activo,
-                FechaNacimiento = dto.FechaNacimiento
+                FechaNacimiento = dto.FechaNacimiento,
+                FotoUrl = dto.FotoUrl?.Trim(),
+                Descripcion = dto.Descripcion?.Trim()
             }, ct);
 
             if (!actualizado) throw new NoEncontradoException("Animal", id);
@@ -54,7 +56,7 @@ namespace Flujo.Animales
 
         public async Task<AnimalDtos.AnimalDto> CrearAsync(AnimalDtos.AnimalCrearDTO dto, CancellationToken ct)
         {
-            if (await _animalDA.ObtenerPorIdAsync(dto.RazaId, ct) is null)
+            if (await _razaDA.ObtenerPorIdAsync(dto.RazaId, ct) is null)
                 throw new ValidacionNegocioException($"La raza {dto.RazaId} no existe.");
 
 
@@ -67,6 +69,8 @@ namespace Flujo.Animales
                 Tamanio = dto.Tamanio.Trim(),
                 RazaId = dto.RazaId,
                 FechaNacimiento = dto.FechaNacimiento,
+                FotoUrl = dto.FotoUrl?.Trim(),
+                Descripcion = dto.Descripcion?.Trim()
             };
 
             await _animalDA.AgregarAsync(animal, ct);

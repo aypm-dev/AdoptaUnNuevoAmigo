@@ -2,10 +2,12 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Text.Json.Serialization;
 
 namespace Abstracciones.Animales
 {
 
+    [JsonConverter(typeof(JsonStringEnumConverter))]
     public enum EstadoAnimal { Disponible, EnProceso, EnSeguimiento, Adoptado, NoAdoptable }
 
 
@@ -25,6 +27,9 @@ namespace Abstracciones.Animales
         public Raza? Raza { get; set; }
 
         public EstadoAnimal Estado { get; set; } = EstadoAnimal.Disponible;
+
+        public string? FotoUrl { get; set; }
+        public string? Descripcion { get; set; }
 
     }
 }
