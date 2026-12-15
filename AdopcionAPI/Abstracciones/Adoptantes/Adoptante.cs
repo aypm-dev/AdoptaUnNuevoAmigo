@@ -2,10 +2,12 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Text.Json.Serialization;
 
 namespace Abstracciones.Adoptantes
 {
 
+    [JsonConverter(typeof(JsonStringEnumConverter))]
     public enum EstadoAdoptante { Activo, EnEspera }
 
     public class Adoptante
@@ -23,6 +25,11 @@ namespace Abstracciones.Adoptantes
         public DateTime FechaRegistro { get; set; }
        
         public bool Activo { get; set; }
+
+        public bool ExperienciaPreviaMascotas { get; set; } 
+        public bool HayNinosEnCasa { get; set; }
+        public int HorasFueraDeCasa { get; set; }
+        public int CantidadOtrasMascotas { get; set; }
 
 
     }

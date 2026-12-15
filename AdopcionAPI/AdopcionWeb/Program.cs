@@ -1,13 +1,17 @@
+using Abstracciones.ML;
 using AdopcionWeb.Clients;
 using AdopcionWeb.Middleware;
 using InertiaCore.Extensions;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
+using System.Text.Json.Serialization;
 using Vite.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllersWithViews();
+builder.Services
+    .AddControllersWithViews()
+    .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddInertia(options =>
 {
     options.RootView = "~/Views/App.cshtml";
@@ -39,6 +43,8 @@ builder.Services.AddViteServices(options =>
 });
 
 var apiBaseUrl = builder.Configuration["ApiBaseUrl"] ?? "http://localhost:5136/";
+
+
 builder.Services.AddHttpClient<EspeciesApiClient>(client =>
 {
     client.BaseAddress = new Uri(apiBaseUrl);
@@ -51,6 +57,22 @@ builder.Services.AddHttpClient<AnimalesApiClient>(client =>
 {
     client.BaseAddress = new Uri(apiBaseUrl);
 });
+builder.Services.AddHttpClient<SolicitudesApiClient>(client =>
+{
+    client.BaseAddress = new Uri(apiBaseUrl);
+}).AddHttpMessageHandler<TokenApiHandler>();
+builder.Services.AddHttpClient<VoluntarioApiClient>(client =>
+{
+    client.BaseAddress = new Uri(apiBaseUrl);
+}).AddHttpMessageHandler<TokenApiHandler>();
+builder.Services.AddHttpClient<AdminSolicitudesApiClient>(client =>
+{
+    client.BaseAddress = new Uri(apiBaseUrl);
+}).AddHttpMessageHandler<TokenApiHandler>();
+builder.Services.AddHttpClient<AdminPanelApiClient>(client =>
+{
+    client.BaseAddress = new Uri(apiBaseUrl);
+}).AddHttpMessageHandler<TokenApiHandler>();
 
 // Cliente del login: NO lleva el handler, todavía no hay token.
 builder.Services.AddHttpClient<ICuentaApi, CuentaApi>(client =>

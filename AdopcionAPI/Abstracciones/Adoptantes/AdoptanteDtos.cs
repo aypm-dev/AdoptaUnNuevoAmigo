@@ -31,6 +31,11 @@ namespace Abstracciones.Adoptantes
             public bool Activo { get; set; } = true;
 
             public DateTime FechaRegistro { get; set; } = DateTime.UtcNow;
+
+            public bool ExperienciaPreviaMascotas { get; set; }
+            public bool HayNinosEnCasa { get; set; }
+            public int HorasFueraDeCasa { get; set; }
+            public int CantidadOtrasMascotas { get; set; }
         }
 
         public class AdoptanteActualizarDTO : AdoptanteCrearDTO { }
@@ -44,7 +49,11 @@ namespace Abstracciones.Adoptantes
             int TipoViviendaId,
             string? TipoViviendaNombre,
             DateTime FechaRegistro,
-            bool Activo
+            bool Activo,
+            bool ExperienciaPreviaMascotas,
+            bool HayNinosEnCasa,
+            int HorasFueraDeCasa,
+            int CantidadOtrasMascotas
         );
 
         public class AdoptanteFiltro : ParametrosPaginacion
