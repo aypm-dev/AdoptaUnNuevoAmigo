@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Estado Público del Sistema - Adopta a un nuevo amigo</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+            background: #faf8f5;
+            color: #11181c;
+            margin: 0;
+            padding: 2rem 1rem;
+        }
+        .contenedor {
+            max-width: 720px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.08);
+        }
+        h1 { margin-top: 0; font-size: 1.75rem; }
+        .badge {
+            display: inline-block;
+            padding: 0.35rem 0.75rem;
+            border-radius: 999px;
+            font-weight: 600;
+            font-size: 0.875rem;
+            background: #fef3c7;
+            color: #92400e;
+        }
+        .badge.ok { background: #dcfce7; color: #166534; }
+        .badge.error { background: #fee2e2; color: #991b1b; }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+        .tarjeta {
+            background: #faf8f5;
+            border-radius: 12px;
+            padding: 1rem;
+            text-align: center;
+        }
+        .numero { font-size: 1.8rem; font-weight: 700; color: #d97706; }
+        .etiqueta { font-size: 0.85rem; color: #52525b; margin-top: 0.25rem; }
+        footer { margin-top: 1.5rem; font-size: 0.8rem; color: #71717a; }
+    </style>
+</head>
+<body>
+    <main class="contenedor">
+        <h1>Adopta a un nuevo amigo — Estado del API</h1>
+        <p>Página estática de monitoreo público del servicio backend (SC-701).</p>
+        <p>Estado de la base de datos: <span id="estadoBd" class="badge">Consultando...</span></p>
+
+        <section class="grid" aria-label="Resumen operativo del refugio">
+            <div class="tarjeta">
+                <div class="numero" id="disponibles">-</div>
+                <div class="etiqueta">Animales disponibles</div>
+            </div>
+            <div class="tarjeta">
+                <div class="numero" id="activas">-</div>
+                <div class="etiqueta">Solicitudes activas</div>
+            </div>
+            <div class="tarjeta">
+                <div class="numero" id="adoptados">-</div>
+                <div class="etiqueta">Adopciones completadas</div>
+            </div>
+            <div class="tarjeta">
+                <div class="numero" id="seguimientos">-</div>
+                <div class="etiqueta">Seguimientos pendientes</div>
+            </div>
+        </section>
+
+        <footer>
+            Documentación interactiva disponible en <code>/scalar/v1</code> (cuando está habilitada).
+        </footer>
+    </main>
+
+    <script>
+        async function cargarEstado() {
+            const badge = document.getElementById("estadoBd");
+            try {
+                const res = await fetch("/salud");
+                const data = await res.json();
+                if (res.ok && data.estado === "ok") {
+                    badge.textContent = "Operativo (Base de datos disponible)";
+                    badge.className = "badge ok";
+                } else {
+                    badge.textContent = "Degradado (Base de datos no disponible)";
+                    badge.className = "badge error";
+                }
+            } catch {
+                badge.textContent = "Sin conexión con el API";
+                badge.className = "badge error";
+            }
+
+            try {
+                const res = await fetch("/api/minimal/tablero-resumen");
+                if (!res.ok) return;
+                const r = await res.json();
+                document.getElementById("disponibles").textContent = r.animalesDisponibles ?? "-";
+                document.getElementById("activas").textContent = r.solicitudesActivas ?? "-";
+                document.getElementById("adoptados").textContent = r.adopcionesCompletadas ?? "-";
+                document.getElementById("seguimientos").textContent = r.seguimientosPendientes ?? "-";
+            } catch {
+                // El resumen es opcional si la base no está disponible
+            }
+        }
+        cargarEstado();
+    </script>
+</body>
+</html>

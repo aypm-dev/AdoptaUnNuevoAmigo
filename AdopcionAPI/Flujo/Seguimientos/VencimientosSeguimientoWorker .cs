@@ -1,4 +1,5 @@
 ﻿using Abstracciones.Seguimientos;
+using Abstracciones.Vacunas;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -30,6 +31,10 @@ namespace Flujo.Seguimientos
                     var flujo = scope.ServiceProvider.GetRequiredService<IVencimientosSeguimientoFlujo>();
                     var n = await flujo.ProcesarAsync(stop);
                     if (n > 0) _log.LogWarning("{N} seguimientos vencidos: alertas generadas.", n);
+
+                    var alertasVacunas = scope.ServiceProvider.GetRequiredService<IAlertasVacunasFlujo>();
+                    var vacunasProximas = await alertasVacunas.ProcesarProximasAVencerAsync(7, stop);
+                    if (vacunasProximas > 0) _log.LogWarning("{N} alertas nuevas por vacunas próximas a vencer (7 días).", vacunasProximas);
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {

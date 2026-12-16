@@ -52,6 +52,7 @@ public static class RegistroFlujo
         servicios.AddScoped<ITipoVacunaFlujo, TipoVacunaFlujo>();
         servicios.AddScoped<ITipoViviendaFlujo, TipoViviendaFlujo>();
         servicios.AddScoped<IVacunacionFlujo, Flujo.VacunacionFlujo.VacunacionFlujo>();
+        servicios.AddScoped<IAlertasVacunasFlujo, AlertasVacunasFlujo>();
         servicios.AddScoped<IVeterinariaFlujo, VeterinariaFlujo>();
         servicios.AddScoped<IVisitaFlujo, VisitaFlujo>();
         servicios.AddScoped<IReporteFlujo, ReporteFlujo>();

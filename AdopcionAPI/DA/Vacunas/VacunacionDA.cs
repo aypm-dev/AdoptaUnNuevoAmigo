@@ -69,9 +69,21 @@ namespace DA.Vacunas
                 .AnyAsync(t => !_ctx.Vacunaciones.Any(v =>
                     v.AnimalId == animalId &&
                     v.TipoVacunaId == t.IdTipoVacuna &&
-                    (v.ProximaDosis == null || v.ProximaDosis >= fecha)), ct);
+                    v.ProximaDosis >= fecha), ct);
             return !hayPendiente;
         }
+
+        public async Task<IReadOnlyList<Vacunacion>> ObtenerProximasAVencerAsync(DateTime desdeUtc, DateTime hastaUtc, CancellationToken ct) =>
+            await _ctx.Vacunaciones.AsNoTracking()
+                .Include(v => v.Animal)
+                .Include(v => v.TipoVacuna)
+                .Where(v =>
+                    v.Animal.Activo &&
+                    v.TipoVacuna.Activo &&
+                    v.ProximaDosis >= desdeUtc &&
+                    v.ProximaDosis <= hastaUtc)
+                .OrderBy(v => v.ProximaDosis)
+                .ToListAsync(ct);
     }
 
 }

@@ -3,7 +3,9 @@ using Abstracciones.ML;
 using Abstracciones.Seguimientos;
 using Abstracciones.Solicitudes;
 using Abstracciones.Usuarios;
+using AdopcionAPI.Endpoints;
 using AdopcionAPI.Errores;
+using AdopcionAPI.Restricciones;
 using AdopcionAPI.Seguridad;
 using DA;
 using DA.ML;
@@ -23,6 +25,9 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services
     .AddControllers()
     .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+
+// Restricción de ruta personalizada: {cedula:cedulaCR}
+builder.Services.Configure<RouteOptions>(o => o.ConstraintMap.Add("cedulaCR", typeof(CedulaConstraint)));
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
@@ -132,10 +137,13 @@ app.MapGet("/salud", async (ISaludBaseDatos salud, CancellationToken ct) =>
     .WithTags("Operación")
     .AllowAnonymous();
 
+app.UseDefaultFiles();
+app.UseStaticFiles();
 app.UseAuthentication();   // ¿quién eres? (lee el token)
 app.UseAuthorization();    // ¿puedes entrar? (revisa roles). SIEMPRE después de UseAuthentication.
 
 app.MapControllers();
+app.MapTableroMinimal();
 
 app.Run();
 
