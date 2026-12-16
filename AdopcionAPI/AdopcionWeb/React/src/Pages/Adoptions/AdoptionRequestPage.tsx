@@ -118,8 +118,8 @@ export default function AdoptionRequestPage({
       return;
     }
     const idTrim = data.identificacion.trim();
-    if (idTrim.length < 9 || idTrim.length > 20 || /\s/.test(idTrim)) {
-      setClientError("La identificación debe tener entre 9 y 20 caracteres sin espacios.");
+    if (!/^[A-Za-z0-9]{9,20}$/.test(idTrim)) {
+      setClientError("La identificación debe tener entre 9 y 20 caracteres sin guiones ni espacios.");
       return;
     }
     if (!data.correo.trim() || !data.telefono.trim()) {
@@ -280,7 +280,7 @@ export default function AdoptionRequestPage({
 
                       <Input
                         label="Identificación / Cédula"
-                        placeholder="1-1234-5678 (sin espacios)"
+                        placeholder="112345678 (sin guiones)"
                         value={data.identificacion}
                         onValueChange={(v) => setData("identificacion", v)}
                         variant="flat"
@@ -363,7 +363,8 @@ export default function AdoptionRequestPage({
                         size="sm"
                       >
                         <span className="text-xs text-[#52525B]">
-                          Acepto recibir una visita a mi domicilio previa a la adopción.
+                          Acepto recibir una visita a mi domicilio previa a la adopción.{" "}
+                          <span className="text-danger">*</span>
                         </span>
                       </Checkbox>
                     </div>
