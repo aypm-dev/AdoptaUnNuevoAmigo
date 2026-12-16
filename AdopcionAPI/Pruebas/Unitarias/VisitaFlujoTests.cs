@@ -51,7 +51,7 @@ public class VisitaFlujoTests
     }
 
     [Fact]
-    public async Task CrearAsync_CuandoFechaEnElPasado_LanzaValidacionNegocioException()
+    public async Task CrearAsync_CuandoFechaEsAnteriorAHoy_LanzaValidacionNegocioException()
     {
         _solicitudDA.Setup(x => x.ObtenerPorIdAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(new SolicitudAdopcion
         {
@@ -63,7 +63,71 @@ public class VisitaFlujoTests
         var sut = CrearSut();
 
         await Assert.ThrowsAsync<ValidacionNegocioException>(() =>
-            sut.CrearAsync(new VisitaCrearDTO { SolicitudId = 1, VoluntarioId = 2, Fecha = Ahora.AddHours(-2) }, CancellationToken.None));
+            sut.CrearAsync(new VisitaCrearDTO { SolicitudId = 1, VoluntarioId = 2, Fecha = Ahora.AddDays(-1) }, CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task CrearAsync_CuandoFechaEsHoy_PermiteProgramarVisitaMismoDia()
+    {
+        _solicitudDA.Setup(x => x.ObtenerPorIdAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(new SolicitudAdopcion
+        {
+            IdSolicitud = 1,
+            Estado = EstadoSolicitud.EnRevision
+        });
+        _voluntarioDA.Setup(x => x.ExisteActivoAsync(2, It.IsAny<CancellationToken>())).ReturnsAsync(true);
+        _visitaDA.Setup(x => x.ExistePendienteAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(false);
+        _visitaDA.Setup(x => x.AgregarAsync(It.IsAny<VisitaDomiciliaria>(), It.IsAny<CancellationToken>()))
+            .Callback<VisitaDomiciliaria, CancellationToken>((v, _) => v.IdVisita = 20)
+            .ReturnsAsync((VisitaDomiciliaria v, CancellationToken _) => v);
+        _visitaDA.Setup(x => x.ObtenerPorIdAsync(20, It.IsAny<CancellationToken>())).ReturnsAsync(new VisitaDomiciliaria
+        {
+            IdVisita = 20,
+            SolicitudId = 1,
+            VoluntarioId = 2,
+            Fecha = Ahora,
+            Resultado = ResultadoVisita.Pendiente,
+            Voluntario = new Voluntario { IdVoluntario = 2, Nombre = "Juan" }
+        });
+
+        var sut = CrearSut();
+        var dto = await sut.CrearAsync(new VisitaCrearDTO { SolicitudId = 1, VoluntarioId = 2, Fecha = Ahora }, CancellationToken.None);
+
+        Assert.Equal(20, dto.IdVisita);
+        Assert.Equal(ResultadoVisita.Pendiente, dto.Resultado);
+    }
+
+    [Fact]
+    public async Task RegistrarResultadoAsync_CuandoVisitaEsHoyMasTarde_PermiteRegistrarResultadoInmediato()
+    {
+        _visitaDA.Setup(x => x.ObtenerPorIdAsync(7, It.IsAny<CancellationToken>())).ReturnsAsync(new VisitaDomiciliaria
+        {
+            IdVisita = 7,
+            Fecha = Ahora.AddHours(2),
+            Resultado = ResultadoVisita.Pendiente
+        });
+        _visitaDA.Setup(x => x.RegistrarResultadoAsync(7, ResultadoVisita.Favorable, "Todo en orden", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(true);
+
+        var sut = CrearSut();
+        await sut.RegistrarResultadoAsync(7, new VisitaResultadoDTO { Resultado = ResultadoVisita.Favorable, Observaciones = "Todo en orden" }, CancellationToken.None);
+
+        _visitaDA.Verify(x => x.RegistrarResultadoAsync(7, ResultadoVisita.Favorable, "Todo en orden", It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task RegistrarResultadoAsync_CuandoVisitaEsDiaFuturo_LanzaValidacionNegocioException()
+    {
+        _visitaDA.Setup(x => x.ObtenerPorIdAsync(7, It.IsAny<CancellationToken>())).ReturnsAsync(new VisitaDomiciliaria
+        {
+            IdVisita = 7,
+            Fecha = Ahora.AddDays(2),
+            Resultado = ResultadoVisita.Pendiente
+        });
+
+        var sut = CrearSut();
+
+        await Assert.ThrowsAsync<ValidacionNegocioException>(() =>
+            sut.RegistrarResultadoAsync(7, new VisitaResultadoDTO { Resultado = ResultadoVisita.Favorable, Observaciones = "Adelantado" }, CancellationToken.None));
     }
 
     [Fact]

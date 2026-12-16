@@ -148,7 +148,7 @@ dotnet run --project AdopcionAPI/AdopcionWeb/AdopcionWeb.csproj
 dotnet test AdopcionAPI/Pruebas/Pruebas.csproj --verbosity normal
 ```
 El proyecto `AdopcionAPI/Pruebas/` incluye:
-- **39 pruebas unitarias** sobre la capa `Flujo` (reglas RN-01 a RN-07, máquinas de estados, visitas, seguimientos, alertas de vacunas, catálogo, usuarios/autenticación y ML.NET) usando `Moq` y un `TimeProvider` determinista (`RelojFijo`).
+- **42 pruebas unitarias** sobre la capa `Flujo` (reglas RN-01 a RN-07, máquinas de estados, visitas, seguimientos, alertas de vacunas, catálogo, usuarios/autenticación y ML.NET) usando `Moq` y un `TimeProvider` determinista (`RelojFijo`).
 - **8 pruebas de integración HTTP** usando `WebApplicationFactory<Program>` y EF Core InMemory (salud, catálogo público, `ETag`/`304`, restricción `IRouteConstraint` `{cedula:cedulaCR}`, autenticación JWT `401`, autorización por rol `403`/`200` y flujo completo de creación de solicitud con bitácora).
 
 El flujo de GitHub Actions ([.github/workflows/ci.yml](.github/workflows/ci.yml)) restaura, compila y ejecuta `dotnet test` automáticamente en cada `push` y `pull_request` hacia `main`.
