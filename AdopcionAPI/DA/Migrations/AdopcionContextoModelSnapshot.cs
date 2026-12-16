@@ -33,13 +33,25 @@ namespace DA.Migrations
                     b.Property<bool>("Activo")
                         .HasColumnType("bit");
 
+                    b.Property<int>("CantidadOtrasMascotas")
+                        .HasColumnType("int");
+
                     b.Property<string>("Contacto")
                         .IsRequired()
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
+                    b.Property<bool>("ExperienciaPreviaMascotas")
+                        .HasColumnType("bit");
+
                     b.Property<DateTime>("FechaRegistro")
                         .HasColumnType("datetime2");
+
+                    b.Property<bool>("HayNinosEnCasa")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("HorasFueraDeCasa")
+                        .HasColumnType("int");
 
                     b.Property<string>("Identificacion")
                         .IsRequired()
@@ -342,6 +354,45 @@ namespace DA.Migrations
                     b.ToTable("SeguimientosPostAdopcion", (string)null);
                 });
 
+            modelBuilder.Entity("Abstracciones.Solicitudes.BitacoraSolicitud", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Comentario")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("EstadoAnterior")
+                        .HasMaxLength(25)
+                        .HasColumnType("nvarchar(25)");
+
+                    b.Property<string>("EstadoNuevo")
+                        .IsRequired()
+                        .HasMaxLength(25)
+                        .HasColumnType("nvarchar(25)");
+
+                    b.Property<DateTime>("FechaUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("SolicitudId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UsuarioCorreo")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SolicitudId", "FechaUtc");
+
+                    b.ToTable("BitacoraSolicitudes", (string)null);
+                });
+
             modelBuilder.Entity("Abstracciones.Solicitudes.SolicitudAdopcion", b =>
                 {
                     b.Property<int>("IdSolicitud")
@@ -364,6 +415,12 @@ namespace DA.Migrations
 
                     b.Property<DateTime>("FechaSolicitud")
                         .HasColumnType("datetime2");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
 
                     b.HasKey("IdSolicitud");
 
@@ -642,6 +699,17 @@ namespace DA.Migrations
                 });
 
             modelBuilder.Entity("Abstracciones.Seguimientos.SeguimientoPostAdopcion", b =>
+                {
+                    b.HasOne("Abstracciones.Solicitudes.SolicitudAdopcion", "Solicitud")
+                        .WithMany()
+                        .HasForeignKey("SolicitudId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Solicitud");
+                });
+
+            modelBuilder.Entity("Abstracciones.Solicitudes.BitacoraSolicitud", b =>
                 {
                     b.HasOne("Abstracciones.Solicitudes.SolicitudAdopcion", "Solicitud")
                         .WithMany()

@@ -47,7 +47,7 @@ namespace Flujo.Solicitudes
             _reglas = reglas.Value;
         }
 
-        public async Task<SolicitudDto> CrearAsync(SolicitudCrearDTO dto, CancellationToken ct)
+        public async Task<SolicitudDto> CrearAsync(SolicitudCrearDTO dto, CancellationToken ct, string? usuarioCorreo = null)
         {
             var ahora = _reloj.GetUtcNow().UtcDateTime;
 
@@ -80,11 +80,21 @@ namespace Flujo.Solicitudes
                 Estado = EstadoSolicitud.Enviada
             };
 
-            await _solicitudDA.AgregarAsync(solicitud, ct);   // inserta + animal => EnProceso (atómico)
+            var bitacora = new BitacoraSolicitud
+            {
+                EstadoAnterior = null,
+                EstadoNuevo = EstadoSolicitud.Enviada,
+                UsuarioCorreo = string.IsNullOrWhiteSpace(usuarioCorreo) ? "solicitante" : usuarioCorreo.Trim(),
+                Comentario = $"Solicitud de adopción creada para {animal.Nombre}.",
+                FechaUtc = ahora
+            };
+
+            await _solicitudDA.AgregarAsync(solicitud, bitacora, ct);   // inserta + animal => EnProceso + bitácora (atómico)
             return await ObtenerAsync(solicitud.IdSolicitud, ct);
         }
 
-        public async Task CambiarEstadoAsync(int id, EstadoSolicitud nuevo, CancellationToken ct)
+        public async Task CambiarEstadoAsync(int id, EstadoSolicitud nuevo, CancellationToken ct,
+            string? usuarioCorreo = null, string? comentario = null, byte[]? rowVersion = null)
         {
             var s = await _solicitudDA.ObtenerPorIdAsync(id, ct) ?? throw new NoEncontradoException("Solicitud", id);
             var ahora = _reloj.GetUtcNow().UtcDateTime;
@@ -132,7 +142,19 @@ namespace Flujo.Solicitudes
             DateTime? resolucion = nuevo is EstadoSolicitud.Aprobada or EstadoSolicitud.Rechazada or EstadoSolicitud.Cancelada
                 ? ahora : null;
 
-            if (!await _solicitudDA.CambiarEstadoAsync(id, nuevo, estadoAnimal, resolucion, seguimientos, ct))
+            var bitacora = new BitacoraSolicitud
+            {
+                SolicitudId = id,
+                EstadoAnterior = s.Estado,
+                EstadoNuevo = nuevo,
+                UsuarioCorreo = string.IsNullOrWhiteSpace(usuarioCorreo) ? "sistema" : usuarioCorreo.Trim(),
+                Comentario = string.IsNullOrWhiteSpace(comentario)
+                    ? $"Transición de estado de {s.Estado} a {nuevo}."
+                    : comentario.Trim(),
+                FechaUtc = ahora
+            };
+
+            if (!await _solicitudDA.CambiarEstadoAsync(id, nuevo, estadoAnimal, resolucion, seguimientos, bitacora, rowVersion, ct))
                 throw new NoEncontradoException("Solicitud", id);
         }
 
@@ -169,6 +191,15 @@ namespace Flujo.Solicitudes
         {
             var s = await _solicitudDA.ObtenerPorIdAsync(id, ct) ?? throw new NoEncontradoException("Solicitud", id);
             return SolicitudMapeador.ADto(s);
+        }
+
+        public async Task<IReadOnlyList<BitacoraSolicitudDto>> ListarBitacoraAsync(int solicitudId, CancellationToken ct)
+        {
+            _ = await _solicitudDA.ObtenerPorIdAsync(solicitudId, ct)
+                ?? throw new NoEncontradoException("Solicitud", solicitudId);
+
+            var registros = await _solicitudDA.ListarBitacoraAsync(solicitudId, ct);
+            return registros.Select(SolicitudMapeador.ADto).ToList();
         }
     }
 }

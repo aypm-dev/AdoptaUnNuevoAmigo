@@ -15,6 +15,7 @@ namespace DA.Solicitudes
             b.HasKey(e => e.IdSolicitud);
             b.Property(e => e.FechaSolicitud).IsRequired();
             b.Property(e => e.Estado).IsRequired();
+            b.Property(e => e.RowVersion).IsRowVersion();
 
             b.HasOne(s => s.Animal).WithMany().HasForeignKey(s => s.AnimalId).OnDelete(DeleteBehavior.Restrict);
             b.HasOne(s => s.Adoptante).WithMany().HasForeignKey(s => s.AdoptanteId).OnDelete(DeleteBehavior.Restrict);

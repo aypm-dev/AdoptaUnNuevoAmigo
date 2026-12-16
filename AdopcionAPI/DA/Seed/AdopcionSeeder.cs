@@ -103,10 +103,10 @@ public static class AdopcionSeeder
         ctx.Animales.AddRange(luna, caramelo, toby, mia, canela, luisito, miguelito, rocky);
 
         // 8. Adoptantes
-        var carlos = new Adoptante { Identificacion = "1-1234-5678", Nombre = "Carlos Ruiz", Contacto = "carlos@email.com | +506 8888-4444", OtrasMascotas = "Ninguna", TipoViviendaId = casaPatio.IdTipoVivienda, FechaRegistro = ahora.AddMonths(-2), Activo = true };
-        var mariana = new Adoptante { Identificacion = "2-0987-6543", Nombre = "Mariana Soto", Contacto = "mariana@email.com | +506 7444-5555", OtrasMascotas = "1 gato esterilizado", TipoViviendaId = casaPatio.IdTipoVivienda, FechaRegistro = ahora.AddMonths(-3), Activo = true };
-        var oscar = new Adoptante { Identificacion = "1-2345-6789", Nombre = "Oscar Gaitán", Contacto = "oscar@email.com | +506 2388-2211", OtrasMascotas = "Ninguna", TipoViviendaId = apartamento.IdTipoVivienda, FechaRegistro = ahora.AddMonths(-4), Activo = true };
-        var valeria = new Adoptante { Identificacion = "4-0456-7890", Nombre = "Valeria Vargas", Contacto = "valeria@email.com | +506 6012-3344", OtrasMascotas = "1 perro pequeño", TipoViviendaId = casaSinPatio.IdTipoVivienda, FechaRegistro = ahora.AddMonths(-5), Activo = true };
+        var carlos = new Adoptante { Identificacion = "112345678", Nombre = "Carlos Ruiz", Contacto = "carlos@email.com | +506 8888-4444", OtrasMascotas = "Ninguna", TipoViviendaId = casaPatio.IdTipoVivienda, FechaRegistro = ahora.AddMonths(-2), Activo = true };
+        var mariana = new Adoptante { Identificacion = "209876543", Nombre = "Mariana Soto", Contacto = "mariana@email.com | +506 7444-5555", OtrasMascotas = "1 gato esterilizado", TipoViviendaId = casaPatio.IdTipoVivienda, FechaRegistro = ahora.AddMonths(-3), Activo = true };
+        var oscar = new Adoptante { Identificacion = "123456789", Nombre = "Oscar Gaitán", Contacto = "oscar@email.com | +506 2388-2211", OtrasMascotas = "Ninguna", TipoViviendaId = apartamento.IdTipoVivienda, FechaRegistro = ahora.AddMonths(-4), Activo = true };
+        var valeria = new Adoptante { Identificacion = "404567890", Nombre = "Valeria Vargas", Contacto = "valeria@email.com | +506 6012-3344", OtrasMascotas = "1 perro pequeño", TipoViviendaId = casaSinPatio.IdTipoVivienda, FechaRegistro = ahora.AddMonths(-5), Activo = true };
         ctx.Adoptantes.AddRange(carlos, mariana, oscar, valeria);
 
         await ctx.SaveChangesAsync(ct);
@@ -308,22 +308,22 @@ public static class AdopcionSeeder
             voluntarios.Add(andres);
         }
 
-        // 2. Adoptantes adicionales (identificaciones únicas CR)
+        // 2. Adoptantes adicionales (identificaciones únicas CR sin guiones)
         var adoptantesExistentes = await ctx.Adoptantes.ToListAsync(ct);
         var nuevosAdoptantesDef = new (string Id, string Nombre, string Contacto, string Otras)[]
         {
-            ("1-3001-0001", "Laura Méndez", "laura.mendez@email.com | +506 8801-1001", "Ninguna"),
-            ("1-3001-0002", "Diego Castillo", "diego.castillo@email.com | +506 8802-1002", "1 perro mestizo"),
-            ("1-3001-0003", "Paula Jiménez", "paula.jimenez@email.com | +506 8803-1003", "Ninguna"),
-            ("1-3001-0004", "Esteban Rojas", "esteban.rojas@email.com | +506 8804-1004", "1 gato adulto"),
-            ("2-3001-0005", "Camila Herrera", "camila.herrera@email.com | +506 8805-1005", "Ninguna"),
-            ("2-3001-0006", "Gabriel Navarro", "gabriel.navarro@email.com | +506 8806-1006", "Ninguna"),
-            ("3-3001-0007", "Fernanda Solís", "fernanda.solis@email.com | +506 8807-1007", "2 gatos"),
-            ("3-3001-0008", "Rodrigo Quesada", "rodrigo.quesada@email.com | +506 8808-1008", "Ninguna"),
-            ("4-3001-0009", "Natalia Araya", "natalia.araya@email.com | +506 8809-1009", "1 perro pequeño"),
-            ("4-3001-0010", "Sebastián Mora", "sebastian.mora@email.com | +506 8810-1010", "Ninguna"),
-            ("1-3001-0011", "Daniela Chacón", "daniela.chacon@email.com | +506 8811-1011", "Ninguna"),
-            ("2-3001-0012", "Alejandro Vega", "alejandro.vega@email.com | +506 8812-1012", "1 conejo")
+            ("130010001", "Laura Méndez", "laura.mendez@email.com | +506 8801-1001", "Ninguna"),
+            ("130010002", "Diego Castillo", "diego.castillo@email.com | +506 8802-1002", "1 perro mestizo"),
+            ("130010003", "Paula Jiménez", "paula.jimenez@email.com | +506 8803-1003", "Ninguna"),
+            ("130010004", "Esteban Rojas", "esteban.rojas@email.com | +506 8804-1004", "1 gato adulto"),
+            ("230010005", "Camila Herrera", "camila.herrera@email.com | +506 8805-1005", "Ninguna"),
+            ("230010006", "Gabriel Navarro", "gabriel.navarro@email.com | +506 8806-1006", "Ninguna"),
+            ("330010007", "Fernanda Solís", "fernanda.solis@email.com | +506 8807-1007", "2 gatos"),
+            ("330010008", "Rodrigo Quesada", "rodrigo.quesada@email.com | +506 8808-1008", "Ninguna"),
+            ("430010009", "Natalia Araya", "natalia.araya@email.com | +506 8809-1009", "1 perro pequeño"),
+            ("430010010", "Sebastián Mora", "sebastian.mora@email.com | +506 8810-1010", "Ninguna"),
+            ("130010011", "Daniela Chacón", "daniela.chacon@email.com | +506 8811-1011", "Ninguna"),
+            ("230010012", "Alejandro Vega", "alejandro.vega@email.com | +506 8812-1012", "1 conejo")
         };
 
         for (var i = 0; i < nuevosAdoptantesDef.Length; i++)

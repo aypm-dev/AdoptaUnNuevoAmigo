@@ -3,6 +3,7 @@ using Abstracciones.Animales;
 using Abstracciones.Consultas;
 using Abstracciones.Especies;
 using Abstracciones.Razas;
+using Abstracciones.Reportes;
 using Abstracciones.Seguimientos;
 using Abstracciones.Solicitudes;
 using Abstracciones.TiposVacunas;
@@ -15,6 +16,7 @@ using Flujo.Animales;
 using Flujo.Consultas;
 using Flujo.Especies;
 using Flujo.Razas;
+using Flujo.Reportes;
 using Flujo.Seguimientos;
 using Flujo.Solicitudes;
 using Flujo.TiposVacunas;
@@ -50,8 +52,10 @@ public static class RegistroFlujo
         servicios.AddScoped<ITipoVacunaFlujo, TipoVacunaFlujo>();
         servicios.AddScoped<ITipoViviendaFlujo, TipoViviendaFlujo>();
         servicios.AddScoped<IVacunacionFlujo, Flujo.VacunacionFlujo.VacunacionFlujo>();
+        servicios.AddScoped<IAlertasVacunasFlujo, AlertasVacunasFlujo>();
         servicios.AddScoped<IVeterinariaFlujo, VeterinariaFlujo>();
         servicios.AddScoped<IVisitaFlujo, VisitaFlujo>();
+        servicios.AddScoped<IReporteFlujo, ReporteFlujo>();
 
         // Tarea en segundo plano para la regla de vencimiento de seguimientos
         servicios.AddHostedService<VencimientosSeguimientoWorker>();

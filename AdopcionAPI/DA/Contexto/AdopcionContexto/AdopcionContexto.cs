@@ -43,6 +43,8 @@ namespace DA.Contexto.AdopcionContexto
 
         public DbSet<SolicitudAdopcion> Solicitudes => Set<SolicitudAdopcion>();
 
+        public DbSet<BitacoraSolicitud> BitacoraSolicitudes => Set<BitacoraSolicitud>();
+
         public DbSet<Voluntario> Voluntarios => Set<Voluntario>();
 
         public DbSet<VisitaDomiciliaria> Visitas => Set<VisitaDomiciliaria>();

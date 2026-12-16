@@ -16,5 +16,8 @@ namespace Abstracciones.Vacunas
         /// <summary>True si por cada vacuna obligatoria el animal tiene una aplicación vigente a la fecha dada.</summary>
         Task<bool> TieneVacunasObligatoriasAlDiaAsync(int animalId, DateTime fecha, CancellationToken ct);
 
+        /// <summary>Obtiene vacunaciones de animales activos cuya próxima dosis vence dentro del rango indicado.</summary>
+        Task<IReadOnlyList<Vacunacion>> ObtenerProximasAVencerAsync(DateTime desdeUtc, DateTime hastaUtc, CancellationToken ct);
+
     }
 }
