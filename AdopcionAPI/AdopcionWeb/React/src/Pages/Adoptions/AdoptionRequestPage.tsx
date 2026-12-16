@@ -138,6 +138,19 @@ export default function AdoptionRequestPage({
     setIsConfirmOpen(true);
   };
 
+  const handleIdentificacionBlur = async () => {
+    const cedula = data.identificacion.trim();
+    if (!/^[A-Za-z0-9]{9,20}$/.test(cedula)) return;
+
+    try {
+      const resp = await fetch(`/Adopcion/Tse/${encodeURIComponent(cedula)}`);
+      if (!resp.ok) return;
+      const persona = await resp.json();
+      if (persona?.nombre) setData("nombre", persona.nombre);
+    } catch {
+    }
+  };
+
   const handleConfirmSubmit = () => {
     post(`/Adopcion/Solicitar/${animal.idAnimal}`, {
       preserveScroll: true,
@@ -283,6 +296,7 @@ export default function AdoptionRequestPage({
                         placeholder="112345678 (sin guiones)"
                         value={data.identificacion}
                         onValueChange={(v) => setData("identificacion", v)}
+                        onBlur={handleIdentificacionBlur}
                         variant="flat"
                         radius="lg"
                         isRequired

@@ -80,6 +80,10 @@ builder.Services.AddHttpClient<ICuentaApi, CuentaApi>(client =>
 {
     client.BaseAddress = new Uri(apiBaseUrl);
 });
+builder.Services.AddHttpClient<TseApiClient>(client =>
+{
+    client.BaseAddress = new Uri(apiBaseUrl);
+});
 
 var app = builder.Build();
 
