@@ -85,6 +85,14 @@ public class AdminController : Controller
             ct);
     }
 
+    [HttpGet("solicitudes/{id:int:min(1)}/prediccion")]
+    public async Task<IActionResult> Prediccion(int id, CancellationToken ct)
+    {
+        var (prediccion, error) = await _solicitudesApi.ObtenerPrediccionAsync(id, ct);
+        return prediccion is not null ? Ok(prediccion) : NotFound(new { error });
+    }
+
+
     private async Task<IActionResult> RenderSolicitudesAsync(
         string? flashSuccess,
         string? flashError,

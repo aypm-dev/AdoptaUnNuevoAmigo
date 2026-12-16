@@ -1,4 +1,6 @@
-using Abstracciones.Comunes;
+﻿using Abstracciones.Comunes;
+using Abstracciones.ML;
+using static Abstracciones.ML.MlDtos;
 using Abstracciones.Solicitudes;
 using Microsoft.AspNetCore.Mvc;
 using System.Net.Http.Json;
@@ -46,6 +48,17 @@ public class AdminSolicitudesApiClient
             vacunasTask.Result ?? [],
             alertasTask.Result ?? []);
     }
+
+    public async Task<(PrediccionDto? Prediccion, string? Error)> ObtenerPrediccionAsync(
+        int solicitudId, CancellationToken ct = default)
+    {
+        var resp = await _http.GetAsync($"api/solicitudes/{solicitudId}/prediccion", ct);
+        if (resp.IsSuccessStatusCode)
+            return (await resp.Content.ReadFromJsonAsync<PrediccionDto>(OpcionesJsonApi.Valor, ct), null);
+
+        return (null, await LeerErrorAsync(resp, "No se pudo obtener el puntaje ML.", ct));
+    }
+
 
     public async Task<(bool Ok, string? Error)> CambiarEstadoAsync(
         int solicitudId, EstadoSolicitud nuevoEstado, CancellationToken ct = default)

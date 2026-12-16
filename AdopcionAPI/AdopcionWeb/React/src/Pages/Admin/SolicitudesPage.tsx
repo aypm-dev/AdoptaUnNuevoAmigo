@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Head, router } from "@inertiajs/react";
 import {
   Avatar,
@@ -166,6 +166,36 @@ export default function SolicitudesPage({
     : undefined;
   const selectedEstado = selectedSolicitud ? selectedSolicitud.estado : null;
   const selectedVisitResult = selectedVisit ? selectedVisit.resultado : null;
+
+  const [prediccion, setPrediccion] = useState<{
+    puntaje: number;
+    nivel: string;
+    probabilidadExito: number;
+    advertencia?: string | null;
+  } | null>(null);
+  const [prediccionError, setPrediccionError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!selectedSolicitud) return;
+    let cancelado = false;
+    setPrediccion(null);
+    setPrediccionError(null);
+
+    fetch(`/admin/solicitudes/${selectedSolicitud.idSolicitud}/prediccion`)
+      .then(async (resp) => {
+        const datos = await resp.json();
+        if (cancelado) return;
+        if (resp.ok) setPrediccion(datos);
+        else setPrediccionError(datos?.error ?? "Sin puntaje ML.");
+      })
+      .catch(() => {
+        if (!cancelado) setPrediccionError("No se pudo obtener el puntaje ML.");
+      });
+
+    return () => {
+      cancelado = true;
+    };
+  }, [selectedId]);
 
   const handleConfirmStateChange = () => {
     if (!pendingStateChange) return;
@@ -516,6 +546,14 @@ export default function SolicitudesPage({
                             selectedVisit.voluntarioNombre ?? "Voluntario"
                           }`
                         : "Sin programar"}
+                    </p>
+                    <p>
+                      <strong className="text-[#11181C]">Puntaje ML:</strong>{" "}
+                      {prediccion
+                        ? `${prediccion.puntaje}% · ${prediccion.nivel}${
+                            prediccion.advertencia ? ` · ${prediccion.advertencia}` : ""
+                          }`
+                        : prediccionError ?? "Cargando..."}
                     </p>
                     {selectedAdoptante?.otrasMascotas && (
                       <p className="sm:col-span-2">
