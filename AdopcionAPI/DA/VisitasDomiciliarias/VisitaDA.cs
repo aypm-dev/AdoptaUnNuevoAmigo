@@ -22,10 +22,23 @@ namespace DA.VisitasDomiciliarias
         {
             var solicitud = await _ctx.Solicitudes.FirstAsync(s => s.IdSolicitud == v.SolicitudId, ct);
             if (solicitud.Estado == EstadoSolicitud.EnRevision)
+            {
                 solicitud.Estado = EstadoSolicitud.VisitaProgramada;
+                _ctx.BitacoraSolicitudes.Add(new BitacoraSolicitud
+                {
+                    SolicitudId = solicitud.IdSolicitud,
+                    EstadoAnterior = EstadoSolicitud.EnRevision,
+                    EstadoNuevo = EstadoSolicitud.VisitaProgramada,
+                    UsuarioCorreo = "sistema",
+                    Comentario = $"Visita domiciliaria programada para {v.Fecha:yyyy-MM-dd HH:mm} UTC.",
+                    FechaUtc = DateTime.UtcNow
+                });
+            }
 
             _ctx.Visitas.Add(v);
             try { await _ctx.SaveChangesAsync(ct); }
+            catch (DbUpdateConcurrencyException)
+            { throw new ConflictoConcurrenciaException("La solicitud fue modificada por otro usuario al programar la visita."); }
             catch (DbUpdateException ex) when (ErroresSql.EsDuplicado(ex))
             { throw new ConflictoException("La solicitud ya tiene una visita pendiente."); }
             return v;

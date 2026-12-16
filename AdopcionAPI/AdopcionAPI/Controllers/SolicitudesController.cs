@@ -1,5 +1,6 @@
 ﻿using Abstracciones.Solicitudes;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 using static Abstracciones.Solicitudes.SolicitudAdopcionDtos;
 
 namespace AdopcionAPI.Controllers
@@ -12,6 +13,9 @@ namespace AdopcionAPI.Controllers
 
         private readonly ISolicitudFlujo _flujo;
         public SolicitudesController(ISolicitudFlujo flujo) => _flujo = flujo;
+
+        private string? ObtenerCorreoUsuario() =>
+            User.FindFirstValue(ClaimTypes.Email) ?? User.Identity?.Name;
 
         [HttpGet]
         public async Task<ActionResult<IReadOnlyList<SolicitudDto>>> Listar([FromQuery] SolicitudFiltro filtro, CancellationToken ct)
@@ -27,12 +31,18 @@ namespace AdopcionAPI.Controllers
         public async Task<ActionResult<SolicitudDto>> Obtener(int id, CancellationToken ct) =>
             Ok(await _flujo.ObtenerAsync(id, ct));
 
+        [HttpGet("{id:int:min(1)}/bitacora")]
+        [ProducesResponseType<IReadOnlyList<BitacoraSolicitudDto>>(StatusCodes.Status200OK)]
+        [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+        public async Task<ActionResult<IReadOnlyList<BitacoraSolicitudDto>>> ObtenerBitacora(int id, CancellationToken ct) =>
+            Ok(await _flujo.ListarBitacoraAsync(id, ct));
+
         [HttpPost]
         [ProducesResponseType<SolicitudDto>(StatusCodes.Status201Created)]
         [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
         public async Task<ActionResult<SolicitudDto>> Crear(SolicitudCrearDTO dto, CancellationToken ct)
         {
-            var creada = await _flujo.CrearAsync(dto, ct);
+            var creada = await _flujo.CrearAsync(dto, ct, ObtenerCorreoUsuario());
             return CreatedAtAction(nameof(Obtener), new { id = creada.IdSolicitud }, creada);
         }
 
@@ -41,7 +51,7 @@ namespace AdopcionAPI.Controllers
         [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
         public async Task<IActionResult> CambiarEstado(int id, SolicitudCambiarEstadoDTO dto, CancellationToken ct)
         {
-            await _flujo.CambiarEstadoAsync(id, dto.Estado, ct);
+            await _flujo.CambiarEstadoAsync(id, dto.Estado, ct, ObtenerCorreoUsuario(), dto.Comentario, dto.RowVersion);
             return NoContent();
         }
 

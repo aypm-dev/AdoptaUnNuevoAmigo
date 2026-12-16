@@ -5,6 +5,7 @@ using Abstracciones.Consultas;
 using Abstracciones.Especies;
 using Abstracciones.ML;
 using Abstracciones.Razas;
+using Abstracciones.Reportes;
 using Abstracciones.Seguimientos;
 using Abstracciones.Solicitudes;
 using Abstracciones.TiposVacunas;
@@ -21,6 +22,7 @@ using DA.Contexto.UsuarioContexto;
 using DA.Especies;
 using DA.ML;
 using DA.Razas;
+using DA.Reportes;
 using DA.Seguimientos;
 using DA.Solicitudes;
 using DA.TiposVacunas;
@@ -68,6 +70,7 @@ public static class RegistroDA
         servicios.AddScoped<IVisitaDA, VisitaDA>();
         servicios.AddScoped<IVoluntarioDA, VoluntarioDA>();
         servicios.AddScoped<IPrediccionDA, PrediccionDA>();
+        servicios.AddScoped<IReporteDA, ReporteDA>();
 
         // Chequeo de salud de base de datos
         servicios.AddScoped<ISaludBaseDatos, SaludBaseDatos>();

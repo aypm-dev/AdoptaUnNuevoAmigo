@@ -21,15 +21,25 @@ namespace DA.Solicitudes
         private readonly AdopcionContexto _ctx;
         public SolicitudDA(AdopcionContexto ctx) => _ctx = ctx;
 
-        public async Task<SolicitudAdopcion> AgregarAsync(SolicitudAdopcion solicitud, CancellationToken ct)
+        public async Task<SolicitudAdopcion> AgregarAsync(SolicitudAdopcion solicitud, BitacoraSolicitud? bitacora, CancellationToken ct)
         {
             var animal = await _ctx.Animales.FirstAsync(a => a.IdAnimal == solicitud.AnimalId, ct);
             animal.Estado = EstadoAnimal.EnProceso;
             _ctx.Solicitudes.Add(solicitud);
 
+            if (bitacora is not null)
+            {
+                bitacora.Solicitud = solicitud;
+                _ctx.BitacoraSolicitudes.Add(bitacora);
+            }
+
             try
             {
                 await _ctx.SaveChangesAsync(ct);
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                throw new ConflictoConcurrenciaException("Conflicto de concurrencia al registrar la solicitud. Intente nuevamente.");
             }
             catch (DbUpdateException ex) when (ErroresSql.EsDuplicado(ex))
             {
@@ -39,10 +49,16 @@ namespace DA.Solicitudes
         }
 
         public async Task<bool> CambiarEstadoAsync(int id, EstadoSolicitud nuevo, EstadoAnimal estadoAnimal,
-            DateTime? fechaResolucion, IReadOnlyList<SeguimientoPostAdopcion>? seguimientos, CancellationToken ct)
+            DateTime? fechaResolucion, IReadOnlyList<SeguimientoPostAdopcion>? seguimientos,
+            BitacoraSolicitud? bitacora, byte[]? rowVersion, CancellationToken ct)
         {
             var s = await _ctx.Solicitudes.Include(x => x.Animal).FirstOrDefaultAsync(x => x.IdSolicitud == id, ct);
             if (s is null) return false;
+
+            if (rowVersion is { Length: > 0 })
+            {
+                _ctx.Entry(s).Property(x => x.RowVersion).OriginalValue = rowVersion;
+            }
 
             s.Estado = nuevo;
             s.FechaResolucion = fechaResolucion;
@@ -54,9 +70,29 @@ namespace DA.Solicitudes
                 _ctx.Seguimientos.AddRange(seguimientos);   // misma transacción que la aprobación
             }
 
-            await _ctx.SaveChangesAsync(ct);
+            if (bitacora is not null)
+            {
+                bitacora.SolicitudId = id;
+                _ctx.BitacoraSolicitudes.Add(bitacora);
+            }
+
+            try
+            {
+                await _ctx.SaveChangesAsync(ct);
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                throw new ConflictoConcurrenciaException("La solicitud fue modificada por otro usuario. Recargue los datos e intente nuevamente.");
+            }
             return true;
         }
+
+        public async Task<IReadOnlyList<BitacoraSolicitud>> ListarBitacoraAsync(int solicitudId, CancellationToken ct) =>
+            await _ctx.BitacoraSolicitudes.AsNoTracking()
+                .Where(b => b.SolicitudId == solicitudId)
+                .OrderBy(b => b.FechaUtc)
+                .ThenBy(b => b.Id)
+                .ToListAsync(ct);
 
         public async Task<ResultadoPaginado<SolicitudAdopcion>> BuscarAsync(SolicitudFiltro f, CancellationToken ct)
         {

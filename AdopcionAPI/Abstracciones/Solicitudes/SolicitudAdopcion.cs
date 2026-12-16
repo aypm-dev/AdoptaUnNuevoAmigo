@@ -21,6 +21,7 @@ namespace Abstracciones.Solicitudes
             public DateTime FechaSolicitud { get; set; }
             public DateTime? FechaResolucion { get; set; }   // se llena al aprobar/rechazar/cancelar
             public EstadoSolicitud Estado { get; set; } = EstadoSolicitud.Enviada;
+            public byte[] RowVersion { get; set; } = [];
 
             public Animal Animal { get; set; } = null!;
             public Adoptante Adoptante { get; set; } = null!;
