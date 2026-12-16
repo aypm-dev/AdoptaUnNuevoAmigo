@@ -59,6 +59,18 @@ public class AdminSolicitudesApiClient
         return (null, await LeerErrorAsync(resp, "No se pudo obtener el puntaje ML.", ct));
     }
 
+    public async Task<(IReadOnlyList<BitacoraSolicitudDto> Items, string? Error)> ObtenerBitacoraAsync(
+        int solicitudId, CancellationToken ct = default)
+    {
+        var resp = await _http.GetAsync($"api/solicitudes/{solicitudId}/bitacora", ct);
+        if (resp.IsSuccessStatusCode)
+        {
+            var items = await resp.Content.ReadFromJsonAsync<List<BitacoraSolicitudDto>>(OpcionesJsonApi.Valor, ct);
+            return (items ?? [], null);
+        }
+
+        return ([], await LeerErrorAsync(resp, "No se pudo obtener la bitácora de la solicitud.", ct));
+    }
 
     public async Task<(bool Ok, string? Error)> CambiarEstadoAsync(
         int solicitudId, EstadoSolicitud nuevoEstado, CancellationToken ct = default)

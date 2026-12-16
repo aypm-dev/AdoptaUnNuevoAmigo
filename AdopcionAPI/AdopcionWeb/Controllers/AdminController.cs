@@ -92,6 +92,12 @@ public class AdminController : Controller
         return prediccion is not null ? Ok(prediccion) : NotFound(new { error });
     }
 
+    [HttpGet("solicitudes/{id:int:min(1)}/bitacora")]
+    public async Task<IActionResult> Bitacora(int id, CancellationToken ct)
+    {
+        var (items, error) = await _solicitudesApi.ObtenerBitacoraAsync(id, ct);
+        return error is null ? Ok(items) : Problem(error);
+    }
 
     private async Task<IActionResult> RenderSolicitudesAsync(
         string? flashSuccess,
