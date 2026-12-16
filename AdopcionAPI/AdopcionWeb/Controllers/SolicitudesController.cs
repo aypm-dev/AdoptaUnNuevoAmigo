@@ -1,4 +1,4 @@
-using AdopcionWeb.Clients;
+﻿using AdopcionWeb.Clients;
 using AdopcionWeb.Models;
 using InertiaCore;
 using Microsoft.AspNetCore.Mvc;
@@ -23,6 +23,9 @@ public class SolicitudesController : Controller
     {
         return await RenderFormularioAsync(animalId, null, null, ct);
     }
+
+    [ValidateAntiForgeryToken]
+
 
     [HttpPost("/Adopcion/Solicitar/{animalId:int:min(1)}")]
     public async Task<IActionResult> Enviar(

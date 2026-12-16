@@ -1,4 +1,4 @@
-using Abstracciones.Solicitudes;
+﻿using Abstracciones.Solicitudes;
 using AdopcionWeb.Clients;
 using InertiaCore;
 using Microsoft.AspNetCore.Authorization;
@@ -40,6 +40,9 @@ public class AdminController : Controller
         return await RenderSolicitudesAsync(null, null, ct);
     }
 
+    [ValidateAntiForgeryToken]
+
+
     [HttpPost("solicitudes/{id:int:min(1)}/estado")]
     public async Task<IActionResult> CambiarEstado(
         int id,
@@ -57,6 +60,9 @@ public class AdminController : Controller
             ok ? null : error,
             ct);
     }
+
+    [ValidateAntiForgeryToken]
+
 
     [HttpPost("solicitudes/{id:int:min(1)}/visita")]
     public async Task<IActionResult> ProgramarVisita(

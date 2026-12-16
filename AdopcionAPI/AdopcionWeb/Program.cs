@@ -1,4 +1,4 @@
-using Abstracciones.ML;
+﻿using Abstracciones.ML;
 using AdopcionWeb.Clients;
 using AdopcionWeb.Middleware;
 using InertiaCore.Extensions;
@@ -31,6 +31,7 @@ builder.Services
 
 // El catálogo público no exige sesión, así que NO se pone una política global.
 builder.Services.AddAuthorization();
+builder.Services.AddAntiforgery(o => o.HeaderName = "X-CSRF-TOKEN");
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddTransient<TokenApiHandler>();
 
